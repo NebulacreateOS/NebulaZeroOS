@@ -1,1 +1,42 @@
+name: Build Minimal OS
 
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Installa dipendenze di compilazione e GRUB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-multilib grub-pc-bin grub-common xorriso mtools
+
+      - name: Compila bootloader e kernel
+        run: |
+          mkdir -p build/isodir/boot/grub
+          as --32 boot.s -o build/boot.o
+          gcc -m32 -ffreestanding -O2 -Wall -Wextra -c kernel.c -o build/kernel.o
+          ld -m elf_i386 -T linker.ld -nostdlib build/boot.o build/kernel.o -o build/isodir/boot/kernel.bin
+
+      - name: Verifica conformità Multiboot
+        run: |
+          grub-file --is-x86-multiboot build/isodir/boot/kernel.bin
+
+      - name: Genera immagine ISO con GRUB
+        run: |
+          cp grub.cfg build/isodir/boot/grub/grub.cfg
+          grub-mkrescue -o build/minios.iso build/isodir
+
+      - name: Carica ISO come Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minios-iso
+          path: build/minios.iso
