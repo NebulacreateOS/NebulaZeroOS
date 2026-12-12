@@ -8,15 +8,19 @@ static uint8_t col = 0x0F;
 static inline void outb(uint16_t p, uint8_t v) { __asm__ volatile("outb %0,%1"::"a"(v),"Nd"(p)); }
 static inline uint8_t inb(uint16_t p) { uint8_t v; __asm__ volatile("inb %1,%0":"=a"(v):"Nd"(p)); return v; }
 
+static void delay(uint32_t d) {
+    for (volatile uint32_t i = 0; i < d * 100000; i++) __asm__ volatile("nop");
+}
+
 static void beep(uint32_t f, uint32_t d) {
     uint32_t div = 1193180 / f;
     outb(0x43, 0xB6); outb(0x42, div & 0xFF); outb(0x42, (div >> 8) & 0xFF);
     outb(0x61, inb(0x61) | 3);
-    for (volatile uint32_t i = 0; i < d * 100000; i++) __asm__ volatile("nop");
+    delay(d);
     outb(0x61, inb(0x61) & 0xFC);
 }
 
-static void jingle(void) { beep(440, 10); beep(554, 10); beep(659, 10); beep(880, 20); }
+static void bark(void) { beep(640, 7); delay(4); beep(850, 9); }
 
 static void cls(uint8_t cl) {
     col = cl; r = 0; c = 0;
@@ -44,8 +48,17 @@ static int streq(const char* a, const char* b) {
     return *a == *b;
 }
 
+static int has(const char* s, const char* sub) {
+    for (; *s; s++) {
+        const char *a = s, *b = sub;
+        while (*a && *b && *a == *b) { a++; b++; }
+        if (!*b) return 1;
+    }
+    return 0;
+}
+
 static char getkey(void) {
-    static const char map[58] = {
+    static const char map[] = {
         0,27,'1','2','3','4','5','6','7','8','9','0','-','=','\b','\t',
         'q','w','e','r','t','y','u','i','o','p','[',']','\n',0,
         'a','s','d','f','g','h','j','k','l',';','\'','`',0,'\\',
@@ -54,7 +67,7 @@ static char getkey(void) {
     while (1) {
         if (inb(0x64) & 1) {
             uint8_t sc = inb(0x60);
-            if (sc < 58 && map[sc]) return map[sc];
+            if (sc < sizeof(map) && map[sc]) return map[sc];
         }
     }
 }
@@ -70,7 +83,7 @@ static void readline(char* buf, size_t max, int mask) {
 }
 
 static void cpu_info(void) {
-    uint32_t eax, ebx, ecx, edx, v[4] = {0};
+    uint32_t eax, v[4] = {0};
     __asm__ volatile("cpuid":"=a"(eax),"=b"(v[0]),"=c"(v[2]),"=d"(v[1]):"a"(0));
     puts("Vendor: "); puts((char*)v); puts("\n");
     __asm__ volatile("cpuid":"=a"(eax):"a"(0x80000000));
@@ -80,7 +93,32 @@ static void cpu_info(void) {
             __asm__ volatile("cpuid":"=a"(b[i*4]),"=b"(b[i*4+1]),"=c"(b[i*4+2]),"=d"(b[i*4+3]):"a"(0x80000002+i));
         puts("Model : "); puts((char*)b); puts("\n");
     }
-    (void)ebx; (void)ecx; (void)edx;
+}
+
+static void nebula_reply(const char* msg) {
+    static uint32_t turn = 0;
+    uint8_t old = col;
+    col = 0x0E;
+    puts(" /^ ^\\  Nebula: ");
+    if (has(msg, "ciao") || has(msg, "cucciol") || has(msg, "amore"))
+        puts("*BAU BAU!* ~scodinzola all'impazzata e ti fa le feste!~\n");
+    else if (has(msg, "biscott") || has(msg, "pappa") || has(msg, "fame") || has(msg, "crocc"))
+        puts("*SLURP!* ~si siede subito composta e muove le orecchie!~\n");
+    else if (has(msg, "palla") || has(msg, "gioc") || has(msg, "passegg"))
+        puts("*WOF WOF!* ~corre verso la porta saltellando tutta felice!~\n");
+    else if (has(msg, "brav") || has(msg, "bell") || has(msg, "carezz"))
+        puts("*UIII!* ~si rotola a pancia in su per farsi grattare!~\n");
+    else {
+        const char* ans[] = {
+            "*BAU!* ~ti guarda con gli occhioni dolci e scodinzola!~\n",
+            "*WOF!* ~inclina la testa da un lato ascoltandoti attenta!~\n",
+            "*BAU BAU!* ~appoggia il musetto sulla tua mano!~\n",
+            "*SNIFF SNIFF!* ~ti annusa felice e fa un saltello!~\n"
+        };
+        puts(ans[(turn++) % 4]);
+    }
+    col = old;
+    bark();
 }
 
 static void reboot(void) {
@@ -95,19 +133,18 @@ static void home_menu(void);
 static void shell(void) {
     char cmd[64];
     cls(0x07);
-    puts("Nebula OS Shell - Digita 'help' o 'home'\n\n");
+    puts("Parla pure con Nebula! (oppure digita: help, cpu, suono, clear, home, reboot)\n\n");
     while (1) {
-        col = 0x0A; puts("nebula@os:~$ "); col = 0x07;
+        col = 0x0A; puts("tu@nebula:~$ "); col = 0x07;
         readline(cmd, sizeof(cmd), 0);
         if (streq(cmd, "")) continue;
-        else if (streq(cmd, "help")) puts("Comandi: help, cpu, nebula, suono, clear, home, reboot\n");
+        else if (streq(cmd, "help")) puts("Comandi: help, cpu, suono, clear, home, reboot - Oppure parla con Nebula!\n");
         else if (streq(cmd, "cpu")) cpu_info();
-        else if (streq(cmd, "nebula")) { col = 0x0B; puts("NEBULA OS x86 32-bit | VGA 0xB8000 | Speaker 0x61\n"); col = 0x07; }
-        else if (streq(cmd, "suono")) { puts("Beep...\n"); jingle(); }
+        else if (streq(cmd, "suono")) { puts("*BAU BAU!*\n"); bark(); }
         else if (streq(cmd, "clear")) cls(0x07);
         else if (streq(cmd, "home")) { home_menu(); return; }
         else if (streq(cmd, "reboot")) reboot();
-        else { puts("Comando errato: "); puts(cmd); puts("\n"); }
+        else nebula_reply(cmd);
     }
 }
 
@@ -117,32 +154,27 @@ static void home_menu(void) {
         puts("================================================================================\n");
         puts("  NEBULA OS - HOME DESKTOP (Premi un tasto da 1 a 4)\n");
         puts("================================================================================\n\n");
-        puts("  [1] Apri Terminale Interattivo\n");
-        puts("  [2] Informazioni Processore (CPUID)\n");
-        puts("  [3] Test Audio PC Speaker\n");
+        puts("  [1] Parla con Nebula (Terminale Interattivo)\n");
+        puts("  [2] Fai una carezza a Nebula\n");
+        puts("  [3] Informazioni Processore (CPUID)\n");
         puts("  [4] Riavvia Sistema (Reboot)\n");
         char k = getkey();
         if (k == '1') { beep(650, 8); shell(); return; }
-        if (k == '2') { cls(0x0A); cpu_info(); puts("\nPremi un tasto..."); getkey(); }
-        if (k == '3') jingle();
+        if (k == '2') { cls(0x0F); nebula_reply("brava cucciolona"); puts("\nPremi un tasto..."); getkey(); }
+        if (k == '3') { cls(0x0A); cpu_info(); puts("\nPremi un tasto..."); getkey(); }
         if (k == '4') reboot();
     }
 }
 
 void kernel_main(void) {
     char u[32], p[32];
-    cls(0x0F);
-    puts("Avvio Nebula OS...\n");
-    jingle();
+    cls(0x0F); puts("Avvio Nebula OS...\n"); bark();
     while (1) {
         cls(0x1F);
-        puts("=== NEBULA OS LOGIN ===\n\nUtente  : ");
-        readline(u, sizeof(u), 0);
-        puts("Password: ");
-        readline(p, sizeof(p), 1);
-        if (streq(u, "nebula") && streq(p, "zero")) { beep(800, 12); break; }
-        puts("\nCredenziali errate!\n");
-        beep(150, 25);
+        puts("=== NEBULA OS LOGIN ===\n\nUtente  : "); readline(u, sizeof(u), 0);
+        puts("Password: "); readline(p, sizeof(p), 1);
+        if (streq(u, "nebula") && streq(p, "zero")) { bark(); break; }
+        puts("\nPassword errata! Nebula abbaia piano...\n"); beep(150, 25);
     }
     shell();
     while (1) __asm__ volatile("hlt");
