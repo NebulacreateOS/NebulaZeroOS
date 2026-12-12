@@ -225,7 +225,32 @@
   }
 
   document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
- function sendChat() {
+function sendChat() {
+  const inp = document.getElementById('chatInput'), box = document.getElementById('chatBox');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  const clean = txt.replace(/[?!.]+$/g, '');
+  const isQ = txt.endsWith('?'), isEx = txt.endsWith('!');
+  const replies = isQ ? [
+    `Bella domanda "${clean}"... secondo me dipende molto dal momento, tu che ne pensi?`,
+    `Sinceramente me lo chiedevo anch'io poco fa! Tu che idea ti sei fatto?`,
+    `Dipende! Se dovessi scegliere adesso su "${clean}", andrei a istinto.`
+  ] : isEx ? [
+    `Mi piace tutta questa carica! "${clean}" rende subito l'idea.`,
+    `Eh sì, hai proprio ragione a dirlo così! Raccontami meglio.`,
+    `Ci sta un sacco! Si sente che ti prende parecchio.`
+  ] : [
+    `Capisco cosa intendi con "${clean}", ha perfettamente senso.`,
+    `Sai che hai ragione? A proposito di "${clean}", ci stavo pensando anch'io.`,
+    `Interessante questo punto su "${clean}", dimmi un po' di più!`,
+    `Mi trovo d'accordo, alla fine "${clean}" è proprio il punto della questione.`
+  ];
+  const reply = replies[Math.floor(Math.random() * replies.length)];
+  box.innerHTML += `<div class="msg-user"><b>Tu:</b> ${txt}</div><div class="msg-nebula"><b>Nebula:</b> ${reply}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
    const inp = document.getElementById('chatInput')
     const txt = inp.value.trim();
     if (!txt) return;
