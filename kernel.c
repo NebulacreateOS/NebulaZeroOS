@@ -101,19 +101,23 @@ static void nebula_reply(const char* msg) {
     col = 0x0E;
     puts(" /^ ^\\  Nebula: ");
     if (has(msg, "ciao") || has(msg, "cucciol") || has(msg, "amore"))
-        puts("*BAU BAU!* ~scodinzola all'impazzata e ti fa le feste!~\n");
+        puts("\"Bau bau! Ciao umano preferito, mi sei mancato tantissimo!\"\n");
+    else if (has(msg, "come stai") || has(msg, "tutto bene"))
+        puts("\"Bau! Sto benissimo, ho tanta voglia di coccole e di correre!\"\n");
     else if (has(msg, "biscott") || has(msg, "pappa") || has(msg, "fame") || has(msg, "crocc"))
-        puts("*SLURP!* ~si siede subito composta e muove le orecchie!~\n");
-    else if (has(msg, "palla") || has(msg, "gioc") || has(msg, "passegg"))
-        puts("*WOF WOF!* ~corre verso la porta saltellando tutta felice!~\n");
+        puts("\"Bau! Ho sempre fame! Me lo dai un bel biscottino buono?\"\n");
+    else if (has(msg, "palla") || has(msg, "gioc") || has(msg, "passegg") || has(msg, "uscir"))
+        puts("\"Wof bau! Si, andiamo fuori a giocare, prendo subito la pallina!\"\n");
     else if (has(msg, "brav") || has(msg, "bell") || has(msg, "carezz"))
-        puts("*UIII!* ~si rotola a pancia in su per farsi grattare!~\n");
+        puts("\"Bauu! Grazie, grattami ancora dietro le orecchie che mi piace!\"\n");
+    else if (has(msg, "nanna") || has(msg, "dormir") || has(msg, "buonanotte"))
+        puts("\"Uff... bau! Mi acciambello vicino a te per fare la nanna.\"\n");
     else {
         const char* ans[] = {
-            "*BAU!* ~ti guarda con gli occhioni dolci e scodinzola!~\n",
-            "*WOF!* ~inclina la testa da un lato ascoltandoti attenta!~\n",
-            "*BAU BAU!* ~appoggia il musetto sulla tua mano!~\n",
-            "*SNIFF SNIFF!* ~ti annusa felice e fa un saltello!~\n"
+            "\"Bau bau! Ti ascolto sempre con le orecchie ben drizzate!\"\n",
+            "\"Wof! Non ho capito tutto, ma sono felicissima di stare con te!\"\n",
+            "\"Bau! Sei il miglior padrone del mondo, ti voglio un mondo di bene!\"\n",
+            "\"Bau bau! Dai, dimmi qualcos'altro o fammi una bella carezza!\"\n"
         };
         puts(ans[(turn++) % 4]);
     }
@@ -133,14 +137,14 @@ static void home_menu(void);
 static void shell(void) {
     char cmd[64];
     cls(0x07);
-    puts("Parla pure con Nebula! (oppure digita: help, cpu, suono, clear, home, reboot)\n\n");
+    puts("Parla con Nebula in italiano! (comandi: help, cpu, suono, clear, home, reboot)\n\n");
     while (1) {
         col = 0x0A; puts("tu@nebula:~$ "); col = 0x07;
         readline(cmd, sizeof(cmd), 0);
         if (streq(cmd, "")) continue;
-        else if (streq(cmd, "help")) puts("Comandi: help, cpu, suono, clear, home, reboot - Oppure parla con Nebula!\n");
+        else if (streq(cmd, "help")) puts("Comandi: help, cpu, suono, clear, home, reboot - Oppure scrivi a Nebula!\n");
         else if (streq(cmd, "cpu")) cpu_info();
-        else if (streq(cmd, "suono")) { puts("*BAU BAU!*\n"); bark(); }
+        else if (streq(cmd, "suono")) { puts("\"Bau bau!\"\n"); bark(); }
         else if (streq(cmd, "clear")) cls(0x07);
         else if (streq(cmd, "home")) { home_menu(); return; }
         else if (streq(cmd, "reboot")) reboot();
@@ -174,7 +178,7 @@ void kernel_main(void) {
         puts("=== NEBULA OS LOGIN ===\n\nUtente  : "); readline(u, sizeof(u), 0);
         puts("Password: "); readline(p, sizeof(p), 1);
         if (streq(u, "nebula") && streq(p, "zero")) { bark(); break; }
-        puts("\nPassword errata! Nebula abbaia piano...\n"); beep(150, 25);
+        puts("\nPassword errata! Nebula: \"Grrr... riprova!\"\n"); beep(150, 25);
     }
     shell();
     while (1) __asm__ volatile("hlt");
