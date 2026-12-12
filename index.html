@@ -1,1 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NebulaZeroOS v0.6 64-bit — Frutiger Aero Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Verdana, sans-serif; }
+  body {
+    height: 100vh; overflow: hidden; color: #0b2c48;
+    background: linear-gradient(180deg, #1b9ce5 0%, #5fd3ff 42%, #8be8ff 68%, #49c66b 86%, #1f8a3d 100%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;
+  }
+
+  /* Raggi di luce e prato Aero */
+  body::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 20% 15%, rgba(255,255,255,0.65) 0%, transparent 45%),
+                radial-gradient(circle at 80% 25%, rgba(255,255,255,0.45) 0%, transparent 40%);
+  }
+
+  /* Bolle lucide 3D */
+  .bubble {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.35) 28%, rgba(120,225,255,0.18) 65%, rgba(255,255,255,0.65) 100%);
+    box-shadow: inset 0 -6px 12px rgba(0,120,200,0.25), 0 8px 20px rgba(0,90,160,0.18);
+    border: 1px solid rgba(255,255,255,0.75);
+    animation: floatUp linear infinite;
+  }
+  .bubble::after {
+    content: ""; position: absolute; top: 14%; left: 18%; width: 28%; height: 18%;
+    border-radius: 50%; background: rgba(255,255,255,0.9); transform: rotate(-25deg);
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) scale(0.9); opacity: 0; }
+    15% { opacity: 0.95; }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(-20vh) scale(1.08); opacity: 0; }
+  }
+
+  /* Finestra effetto Aero Glass */
+  .aero-window {
+    width: 92%; max-width: 520px; border-radius: 14px; overflow: hidden; z-index: 10;
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 18px 45px rgba(0, 55, 110, 0.35), inset 0 1px 0 rgba(255,255,255,0.95);
+    transition: transform 0.3s ease;
+  }
+  .titlebar {
+    padding: 10px 16px; color: #fff; font-weight: 600; font-size: 14px;
+    text-shadow: 0 1px 3px rgba(0,40,80,0.65);
+    background: linear-gradient(180deg, rgba(135,215,255,0.85) 0%, rgba(25,135,220,0.85) 50%, rgba(10,105,190,0.9) 51%, rgba(45,165,240,0.85) 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.7);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .win-dots span {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 5px;
+    border: 1px solid rgba(255,255,255,0.8); box-shadow: inset 0 1px 2px rgba(255,255,255,0.9);
+  }
+  .dot-min { background: #4cd964; } .dot-max { background: #5ac8fa; } .dot-cls { background: #ff5e57; }
+
+  .content { padding: 24px; text-align: center; }
+  .avatar {
+    width: 82px; height: 82px; margin: 0 auto 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #8be3ff 65%, #1d8fe1);
+    border: 3px solid rgba(255,255,255,0.95);
+    box-shadow: 0 6px 18px rgba(0,95,170,0.35), inset 0 -4px 8px rgba(0,110,190,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 38px;
+  }
+  h1 { font-size: 22px; color: #08375e; text-shadow: 0 1px 0 rgba(255,255,255,0.8); margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #1b5682; margin-bottom: 18px; }
+
+  .field { text-align: left; margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #0e4470; margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none;
+    background: rgba(255,255,255,0.85); border: 1px solid #6ab8eb;
+    box-shadow: inset 0 2px 4px rgba(0,60,110,0.12);
+  }
+  .field input:focus { border-color: #0088ee; box-shadow: 0 0 8px rgba(0,160,255,0.5); }
+
+  /* Pulsanti lucidi stile Aqua / Vista */
+  .btn-aqua {
+    width: 100%; padding: 10px 18px; border-radius: 20px; border: 1px solid #0e6bb5;
+    color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 6px;
+    text-shadow: 0 1px 2px rgba(0,40,80,0.6);
+    background: linear-gradient(180deg, #8ce0ff 0%, #2ca4f5 50%, #1082d6 51%, #38b6ff 100%);
+    box-shadow: 0 4px 12px rgba(16,130,214,0.35), inset 0 1px 0 rgba(255,255,255,0.85);
+  }
+  .btn-aqua:hover { filter: brightness(1.06); }
+
+  /* Pulsante Verde Glossy Download GitHub */
+  .btn-download {
+    display: inline-block; width: 100%; text-decoration: none; text-align: center;
+    padding: 13px 20px; margin-top: 14px; border-radius: 24px;
+    color: #ffffff; font-weight: 700; font-size: 15px;
+    text-shadow: 0 1px 2px rgba(10, 65, 20, 0.75);
+    border: 1px solid #1e7e34;
+    background: linear-gradient(180deg, #b8f79e 0%, #57d147 49%, #28a745 50%, #5ce06b 100%);
+    box-shadow: 0 6px 18px rgba(40, 167, 69, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .btn-download:hover { transform: translateY(-2px); filter: brightness(1.07); }
+
+  .error { color: #b81d13; font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+  .hidden { display: none; }
+
+  /* Area Chat Nebula nel Desktop */
+  .chat-box {
+    background: rgba(255,255,255,0.78); border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 10px; padding: 12px; height: 150px; overflow-y: auto;
+    text-align: left; font-size: 13px; margin-bottom: 10px;
+    box-shadow: inset 0 2px 6px rgba(0,70,130,0.12);
+  }
+  .msg-nebula { color: #0a5896; margin-bottom: 6px; }
+  .msg-user { color: #1b6e2d; margin-bottom: 6px; }
+  .chat-row { display: flex; gap: 8px; }
+  .chat-row input {
+    flex: 1; padding: 8px 12px; border-radius: 18px; border: 1px solid #6ab8eb;
+    background: rgba(255,255,255,0.9); outline: none;
+  }
+  .chat-row button {
+    padding: 8px 16px; border-radius: 18px; border: 1px solid #0e6bb5; color: #fff; font-weight: 600; cursor: pointer;
+    background: linear-gradient(180deg, #7dd8ff 0%, #1d95e8 50%, #0d74c4 51%, #35b2ff 100%);
+  }
+
+  /* Taskbar Frutiger Aero */
+  .taskbar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 38px; z-index: 20;
+    background: linear-gradient(180deg, rgba(160,230,255,0.85) 0%, rgba(25,115,185,0.9) 48%, rgba(10,75,135,0.95) 50%, rgba(30,135,205,0.9) 100%);
+    border-top: 1px solid rgba(255,255,255,0.85);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #fff; font-size: 12px;
+  }
+  .start-orb {
+    padding: 4px 14px; border-radius: 16px; font-weight: 700;
+    background: radial-gradient(circle at 35% 25%, #c8ffba, #43c639 55%, #167a1e 100%);
+    border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 0 10px rgba(80,255,110,0.6);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Schermata di Login -->
+  <div class="aero-window" id="loginWin">
+    <div class="titlebar">
+      <span>NebulaZeroOS v0.6 (64-bit) — Accesso</span>
+      <div class="win-dots"><span class="dot-min"></span><span class="dot-max"></span><span class="dot-cls"></span></div>
+    </div>
+    <div class="content">
+      <div class="avatar">🐶</div>
+      <h1>NebulaZeroOS v0.6</h1>
+      <p class="subtitle">Architettura x86_64 Long Mode &bull; Edizione Frutiger Aero</p>
+
+      <div class="field">
+        <label for="user">Nome utente</label>
+        <input type="text" id="user" placeholder="nebula" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <input type="password" id="pass" placeholder="••••">
+      </div>
+      <button class="btn-aqua" onclick="doLogin()">Accedi al Desktop</button>
+      <div class="error" id="errMsg"></div>
+
+      <a class="btn-download" href="https://github.com" target="_blank" rel="noopener">
+        &#11015; Scarica NebulaZeroOS v0.6 (64-bit) su GitHub
+      </a>
+    </div>
+  </div>
+
+  <!-- Schermata Desktop dopo il login -->
+  <div class="aero-window hidden" id="desktopWin">
+    <div class="titlebar">
+      <span>NebulaZeroOS v0.6 64-bit — Desktop &amp; Nebula Chat</span>
+      <div class="win-dots"><span class="dot-min"></span><span class="dot-max"></span><span class="dot-cls"></span></div>
+    </div>
+    <div class="content">
+      <div class="avatar">🐾</div>
+      <h1>Benvenuto in NebulaZeroOS v0.6!</h1>
+      <p class="subtitle">Kernel 64-bit attivo &bull; Parla con Nebula o scarica la ISO</p>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg-nebula"><b>Nebula:</b> Ehi! Finalmente sei entrato nel desktop 64-bit! Come va oggi?</div>
+      </div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" placeholder="Scrivi qualcosa a Nebula..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()">Invia</button>
+      </div>
+
+      <a class="btn-download" href="https://github.com" target="_blank" rel="noopener">
+        &#11015; Download NebulaZeroOS v0.6 64-bit (GitHub)
+      </a>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <div class="start-orb">Start &bull; NebulaZeroOS</div>
+    <div>x86_64 Long Mode &bull; v0.6 Aero Glass</div>
+  </div>
+
+<script>
+  // Genera bolle lucide fluttuanti
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 18 + Math.random() * 58;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = (Math.random() * 96) + 'vw';
+    b.style.animationDuration = (9 + Math.random() * 14) + 's';
+    b.style.animationDelay = (-Math.random() * 15) + 's';
+    document.body.appendChild(b);
+  }
+
+  function doLogin() {
+    const u = document.getElementById('user').value.trim();
+    const p = document.getElementById('pass').value;
+    if (u === 'nebula' && p === 'zero') {
+      document.getElementById('loginWin').classList.add('hidden');
+      document.getElementById('desktopWin').classList.remove('hidden');
+    } else {
+      document.getElementById('errMsg').textContent = 'Credenziali errate! Usa utente "nebula" e password "zero".';
+    }
+  }
+
+  document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const box = document.getElementById('chatBox');
+    box.innerHTML += `<div class="msg-user"><b>Tu:</b> ${txt}</div>`;
+    inp.value = '';
+
+    const low = txt.toLowerCase();
+    let reply = '';
+    if (low.includes('ciao') || low.includes('cucciol')) reply = 'Ciao! Che bello sentirti, stavo giusto guardando queste bolle lucide!';
+    else if (low.includes('pappa') || low.includes('biscott')) reply = 'Non me lo dire due volte, ho già l’acquolina!';
+    else if (low.includes('passegg') || low.includes('uscir')) reply = 'Magari! Prendi il guinzaglio che sono già pronta alla porta.';
+    else {
+      const opts = [
+        `Sai che hai ragione su "${txt}", ci stavo pensando anche io!`,
+        `Interessante questa cosa di "${txt}", raccontami di più!`,
+        `A proposito di "${txt}", secondo te dovremmo farlo più spesso?`
+      ];
+      reply = opts[Math.floor(Math.random() * opts.length)];
+    }
+    box.innerHTML += `<div class="msg-nebula"><b>Nebula:</b> ${reply}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+</script>
+</body>
+</html>
 
