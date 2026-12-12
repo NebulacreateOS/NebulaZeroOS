@@ -44,7 +44,7 @@ static void aero_bg(void) {
     str_at(5, 3, "(o)", 0x3B); str_at(12, 6, "O", 0x3F); str_at(70, 4, "( )", 0x3B);
     str_at(64, 9, "o", 0x3F);  str_at(8, 16, "(o)", 0x1F); str_at(72, 17, "O", 0x1B);
     str_at(2, 0, "NEBULA AERO OS 2007", 0xB0);
-    str_at(60, 0, "H2O Glass | x86-32", 0xB1);
+    str_at(60, 0, "H2O Glass | x86-64", 0xB1);
 }
 
 static void aero_win(size_t x, size_t y, size_t w, size_t h, const char* title) {
