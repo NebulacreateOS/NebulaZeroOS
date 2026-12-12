@@ -225,25 +225,8 @@
   }
 
   document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
- 
-  function sendChat() {
-  const inp = document.getElementById('chatInput'), box = document.getElementById('chatBox');
-  const txt = inp.value.trim(), low = txt.toLowerCase();
-  if (!txt) return;
-  inp.value = '';
-  const opts = [
-    `Sai che hai ragione su "${txt}", ci stavo pensando anch'io!`,
-    `Interessante questa cosa di "${txt}", dimmi di più!`,
-    `A proposito di "${txt}", qui su NebulaZeroOS v0.6 64-bit gira alla grande!`
-  ];
-  let reply = low.includes('ciao') ? 'Ciao! Che bello sentirti su NebulaZeroOS v0.6!' :
-              low.includes('pappa') ? 'Non me lo dire due volte, ho già fame!' :
-              opts[Math.floor(Math.random() * opts.length)];
-  box.innerHTML += `<div class="msg-user"><b>Tu:</b> ${txt}</div><div class="msg-nebula"><b>Nebula:</b> ${reply}</div>`;
-  box.scrollTop = box.scrollHeight;
-}
-
-    const inp = document.getElementById('chatInput');
+ function sendChat() {
+   const inp = document.getElementById('chatInput')
     const txt = inp.value.trim();
     if (!txt) return;
     const box = document.getElementById('chatBox');
