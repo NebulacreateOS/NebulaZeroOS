@@ -224,7 +224,7 @@
     }
   }
 
-  document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); })
+  document.getElementById('pass').addEventListener('keypress', e => { if (e.key === 'Enter') doLogin(); });
  function sendChat() {
   const inp = document.getElementById('chatInput'), box = document.getElementById('chatBox');
   const txt = inp.value.trim();
