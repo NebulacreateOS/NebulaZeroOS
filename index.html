@@ -279,30 +279,4 @@
   box.scrollTop = box.scrollHeight;
 }
 
-   const inp = document.getElementById('chatInput')
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const box = document.getElementById('chatBox');
-    box.innerHTML += `<div class="msg-user"><b>Tu:</b> ${txt}</div>`;
-    inp.value = '';
-
-    const low = txt.toLowerCase();
-    let reply = '';
-    if (low.includes('ciao') || low.includes('cucciol')) reply = 'Ciao! Che bello sentirti, stavo giusto guardando queste bolle lucide!';
-    else if (low.includes('pappa') || low.includes('biscott')) reply = 'Non me lo dire due volte, ho già l’acquolina!';
-    else if (low.includes('passegg') || low.includes('uscir')) reply = 'Magari! Prendi il guinzaglio che sono già pronta alla porta.';
-    else {
-      const opts = [
-        `Sai che hai ragione su "${txt}", ci stavo pensando anche io!`,
-        `Interessante questa cosa di "${txt}", raccontami di più!`,
-        `A proposito di "${txt}", secondo te dovremmo farlo più spesso?`
-      ];
-      reply = opts[Math.floor(Math.random() * opts.length)];
-    }
-    box.innerHTML += `<div class="msg-nebula"><b>Nebula:</b> ${reply}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }
-</script>
-</body>
-</html>
-
+  
